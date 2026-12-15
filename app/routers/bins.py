@@ -2,7 +2,7 @@ import psycopg
 from typing import Literal
 from fastapi import APIRouter, Query, HTTPException, status
 from pydantic import BaseModel, Field
-from backend.app.services import bins_service
+from app.services import bins_service
 
 router = APIRouter(prefix="/bins", tags=["Bins"])
 

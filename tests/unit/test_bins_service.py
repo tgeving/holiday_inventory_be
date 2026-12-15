@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, patch
-from backend.app.services import bins_service
+from app.services import bins_service
 
 
 def _setup_mock_cursor(mock_get_conn, return_rows=None):
@@ -10,7 +10,7 @@ def _setup_mock_cursor(mock_get_conn, return_rows=None):
     return mock_cursor
 
 
-@patch("backend.app.services.bins_service.get_db_connection")
+@patch("app.services.bins_service.get_db_connection")
 def test_get_all_bins_default_query(mock_get_conn):
     """Test that get_all_bins constructs the correct SQL query with default parameters and returns expected results."""
     
@@ -34,7 +34,7 @@ def test_get_all_bins_default_query(mock_get_conn):
     assert result[0]["bin_no"] == bin_no
 
 
-@patch("backend.app.services.bins_service.get_db_connection")  
+@patch("app.services.bins_service.get_db_connection")  
 def test_get_all_bins_with_search(mock_get_conn):
     """Test that get all bins based off of the exact search term integer and returns expected results."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)
@@ -48,7 +48,7 @@ def test_get_all_bins_with_search(mock_get_conn):
     assert executed_params == [search_term, 50]  # Exact value + default limit
 
 
-@patch("backend.app.services.bins_service.get_db_connection")  
+@patch("app.services.bins_service.get_db_connection")  
 def test_get_all_bins_with_filters_sorting_and_pagination(mock_get_conn):
     """Test that get_all_bins constructs the correct SQL query with filters, sorting, and pagination."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)
@@ -70,7 +70,7 @@ def test_get_all_bins_with_filters_sorting_and_pagination(mock_get_conn):
     assert "ORDER BY bin_no DESC, id ASC LIMIT %s OFFSET %s;" in executed_sql
     assert executed_params == [bin_no, limit, offset]  # Exact value + limit + offset
 
-@patch("backend.app.services.bins_service.get_db_connection")
+@patch("app.services.bins_service.get_db_connection")
 def test_post_bin_default_query(mock_get_conn):
     """Test that creating a bin constructs the correct SQL query with default parameters and returns expected results."""
 

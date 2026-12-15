@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, patch
-from backend.app.services import collections_service
+from app.services import collections_service
 
 
 def _setup_mock_cursor(mock_get_conn, return_rows=None):
@@ -10,7 +10,7 @@ def _setup_mock_cursor(mock_get_conn, return_rows=None):
     return mock_cursor
 
 
-@patch("backend.app.services.collections_service.get_db_connection")
+@patch("app.services.collections_service.get_db_connection")
 def test_get_all_collections_default_query(mock_get_conn):
     """Test that get_all_collections constructs the correct SQL query with default parameters and returns expected results."""
     
@@ -36,7 +36,7 @@ def test_get_all_collections_default_query(mock_get_conn):
     assert result[0]["collection_name"] == collection_name
 
 
-@patch("backend.app.services.collections_service.get_db_connection")  
+@patch("app.services.collections_service.get_db_connection")  
 def test_get_all_collections_with_search(mock_get_conn):
     """Test that get all collection based off of the search term 'Trees' and returns expected results."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)
@@ -50,7 +50,7 @@ def test_get_all_collections_with_search(mock_get_conn):
     assert executed_params == [f"%{search_term}%", 50]
 
 
-@patch("backend.app.services.collections_service.get_db_connection")  
+@patch("app.services.collections_service.get_db_connection")  
 def test_get_all_collections_with_filters_sorting_and_pagination(mock_get_conn):
     """Test that get_all_collections constructs the correct SQL query with filters, sorting, and pagination."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)

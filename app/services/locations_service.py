@@ -1,5 +1,5 @@
 import psycopg
-from backend.app.database import get_db_connection
+from app.database import get_db_connection
 
 ALLOWED_SORT_COLUMNS = {
     "created_at": "created_at",

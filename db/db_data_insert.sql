@@ -156,7 +156,7 @@ DROP TABLE item_stage;
 
 -- 1. Ensure bin_no has a unique constraint so ON CONFLICT works
 ALTER TABLE bin DROP CONSTRAINT IF EXISTS bin_no_unique;
-ALTER TABLE bin ADD CONSTRAINT bin_no_unique UNIQUE (bin_no);
+ALTER TABLE bin app CONSTRAINT bin_no_unique UNIQUE (bin_no);
 ALTER TABLE item DROP CONSTRAINT IF EXISTS item_sku_key;
 
 
@@ -305,7 +305,7 @@ WHERE cat.category_name = 'Figurine';
 DROP TABLE item_stage;
 
 
--- adding in accessories
+-- apping in accessories
 ALTER TABLE item DROP CONSTRAINT IF EXISTS item_item_name_key;
 -- 1. Create temporary staging table for the Accessories tab
 CREATE TEMP TABLE item_stage (
@@ -392,7 +392,7 @@ LEFT JOIN bin b ON b.bin_no = NULLIF(s.bin_no, '')::numeric;
 DROP TABLE item_stage;
 
 
---- adding in trees
+--- apping in trees
 -- 1. Ensure 'Trees' category exists
 INSERT INTO category (category_name)
 VALUES ('Trees')

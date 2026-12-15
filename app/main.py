@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from backend.app.routers import items
-from backend.app.routers import categories
-from backend.app.routers import collections
-from backend.app.routers import bins
-from backend.app.routers import locations
-from backend.app.routers import themes
-from backend.app.routers import manufacturers
+from app.routers import items
+from app.routers import categories
+from app.routers import collections
+from app.routers import bins
+from app.routers import locations
+from app.routers import themes
+from app.routers import manufacturers
 
 app = FastAPI(title="Holiday Inventory API")
 app.include_router(items.router)

@@ -41,7 +41,7 @@ pip install -r requirements.txt
 From the root `holiday_inventory` directory, start the server with auto-reload enabled:
 
 ```bash
-uvicorn backend.app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 * **API Base URL:** `http://127.0.0.1:8000`

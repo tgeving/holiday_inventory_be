@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, patch
-from backend.app.services import item_service
+from app.services import item_service
 
 
 def _setup_mock_cursor(mock_get_conn, return_rows=None):
@@ -10,7 +10,7 @@ def _setup_mock_cursor(mock_get_conn, return_rows=None):
     return mock_cursor
 
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_get_all_items_default_query(mock_get_conn):
     """Test that get_all_items constructs the correct SQL query with default parameters and returns expected results."""
     
@@ -48,7 +48,7 @@ def test_get_all_items_default_query(mock_get_conn):
     assert result[0]["item_name"] == item_name
 
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_get_all_items_with_multi_column_search(mock_get_conn):
     """Test that get_all_items constructs the correct SQL query when a search term is provided and returns expected results."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)
@@ -65,7 +65,7 @@ def test_get_all_items_with_multi_column_search(mock_get_conn):
     assert executed_params == [f"%{search_term}%"] * 7 + [50]
 
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_get_all_items_with_filters_sorting_and_pagination(mock_get_conn):
     """Test that get_all_items constructs the correct SQL query with filters, sorting, and pagination."""
     mock_cursor = _setup_mock_cursor(mock_get_conn)
@@ -90,7 +90,7 @@ def test_get_all_items_with_filters_sorting_and_pagination(mock_get_conn):
     # Updated: Waterfall check sends the search pattern 7 times + explicit limit and offset
     assert executed_params == [f"%{category}%"] * 7 + [limit, offset]
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_post_item(mock_get_conn):
     """Test that post_item constructs the correct SQL query and returns the expected result."""
 
@@ -126,7 +126,7 @@ def test_post_item(mock_get_conn):
     assert result == {"id": 1}
     mock_get_conn.return_value.__enter__.return_value.commit.assert_called_once() # validate that it executed a commit after the insert
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_patch_item(mock_get_conn):
     """Test that patch_item constructs the correct SQL query and returns the expected result."""
 
@@ -148,7 +148,7 @@ def test_patch_item(mock_get_conn):
     assert result == {"id": 1}
     mock_get_conn.return_value.__enter__.return_value.commit.assert_called_once() # validate that it executed a commit after the update 
 
-@patch("backend.app.services.item_service.get_db_connection")
+@patch("app.services.item_service.get_db_connection")
 def test_delete_item(mock_get_conn):
     """Test that delete_item constructs the correct SQL query and returns the expected result."""
 

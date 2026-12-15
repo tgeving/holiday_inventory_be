@@ -1,6 +1,6 @@
 from typing import Literal
 from fastapi import APIRouter, Query
-from backend.app.services import themes_service 
+from app.services import themes_service 
 
 router = APIRouter(prefix="/themes", tags=["Themes"])
 

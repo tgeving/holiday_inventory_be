@@ -1,6 +1,6 @@
 from typing import Literal
 from fastapi import APIRouter, Query, HTTPException, status
-from backend.app.services import item_service
+from app.services import item_service
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/items", tags=["Items"])
