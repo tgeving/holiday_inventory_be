@@ -156,7 +156,7 @@ DROP TABLE item_stage;
 
 -- 1. Ensure bin_no has a unique constraint so ON CONFLICT works
 ALTER TABLE bin DROP CONSTRAINT IF EXISTS bin_no_unique;
-ALTER TABLE bin app CONSTRAINT bin_no_unique UNIQUE (bin_no);
+ALTER TABLE bin add CONSTRAINT bin_no_unique UNIQUE (bin_no);
 ALTER TABLE item DROP CONSTRAINT IF EXISTS item_sku_key;
 
 
@@ -264,7 +264,7 @@ SELECT DISTINCT bin_no::numeric FROM item_stage
 WHERE bin_no ~ '^[0-9]+$'
 ON CONFLICT (bin_no) DO NOTHING;
 
-insert into location(location_name) values('Office'),('Kitchen - Pantry'), ('Kitchen - Main Cabinet'), ('Kitchen - Fridge - Cabinet'), ('Kitchen - Cabinet'), ('Dinet - Tree'),('Downstairs - Tree')
+insert into location(location_name) values('Office'),('Kitchen - Pantry'), ('Kitchen - Main Cabinet'), ('Kitchen - Fridge - Cabinet'), ('Kitchen - Cabinet'), ('Dinet - Tree'),('Downstairs - Tree');
 
 -- 6. Insert rows into the main item table (appending alongside your previous house items)
 INSERT INTO item (
