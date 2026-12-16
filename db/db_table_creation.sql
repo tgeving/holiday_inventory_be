@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS item (
 );
 
 -- how the houses were decorated every year
-CREATE TABLE IF NOT EXISTS themes (
+CREATE TABLE IF NOT EXISTS theme (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     category_id INT,
     CONSTRAINT fk_category_id
