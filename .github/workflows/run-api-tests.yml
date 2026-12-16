@@ -132,7 +132,18 @@ jobs:
         working-directory: qa-automation
         env:
           API_BASE_URL: http://localhost:8001
-        run: pytest tests/holiday_inventory/api -v
+        run: |
+          if [ -d "tests/holiday_inventory/api" ]; then
+            pytest tests/holiday_inventory/api -v
+          elif [ -d "tests/api" ]; then
+            pytest tests/api -v
+          elif [ -d "tests/holiday_inventory" ]; then
+            pytest tests/holiday_inventory -v
+          else
+            echo "Listing qa-automation directory structure:"
+            find . -maxdepth 4 -not -path '*/.*'
+            pytest -v
+          fi
 
       - name: Print Uvicorn Logs on Failure
         if: failure()
