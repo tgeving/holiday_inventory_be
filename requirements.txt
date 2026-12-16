@@ -1,4 +1,4 @@
-psycopg1-binary
+psycopg2-binary
 fastapi
 uvicorn
 pytest
