@@ -22,7 +22,7 @@ select * from  collection;
 
 select * from  category;
 select * from item;
-select * from themes;
+select * from theme;
 
 select count(*) from item where category_id  = 8;
 

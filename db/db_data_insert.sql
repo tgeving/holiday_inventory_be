@@ -16,7 +16,7 @@ select * from  collection;
 
 select * from  category;
 select * from item;
-select * from themes;
+select * from theme;
 
 -- 1. Create the temporary staging table for raw data ingest
 CREATE TEMP TABLE item_stage (
