@@ -72,7 +72,10 @@ jobs:
           import psycopg2
 
           conn = psycopg2.connect(os.environ["DATABASE_URL"])
-          sql_files = sorted(glob.glob("**/*.sql", recursive=True))
+             sql_files = [
+              "db/db_table_creation.sql",
+              "db/data_insertion.sql",
+          ]
           with conn:
               with conn.cursor() as cur:
                   for path in sql_files:
