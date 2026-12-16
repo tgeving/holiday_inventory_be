@@ -10,14 +10,6 @@ insert into manufacturer (manufacturer_name) values('Department 56'),('Heritage 
 insert into collection (collection_name) values('Dickens Village'),('North Pole Series'), ('Snow Village'), ('New England Village Series'),('Heritage Village Collection'), ('Seasons Bay'), ('Village'), ('Village Accessories'),('Village Pole Pine Tree');
 insert into category (category_name) values('House'),('Tree'), ('Figurine');
 
-select * from  bin;
-select * from  manufacturer;
-select * from  collection;
-
-select * from  category;
-select * from item;
-select * from theme;
-
 -- 1. Create the temporary staging table for raw data ingest
 CREATE TEMP TABLE item_stage (
     manufacturer_name TEXT,
@@ -481,3 +473,38 @@ LEFT JOIN bin b ON b.bin_no = NULLIF(s.bin_no, '')::numeric;
 
 -- 6. Clean up staging
 DROP TABLE item_stage;
+
+INSERT INTO theme (
+    category_id,
+    item_id,
+    bin_id,
+    location_id,
+    manufacturer_id,
+    collection_id,
+    line_no,
+    theme_name,
+    theme_year
+)
+VALUES
+    (
+        (SELECT id FROM category LIMIT 1),
+        (SELECT id FROM item LIMIT 1),
+        (SELECT id FROM bin LIMIT 1),
+        (SELECT id FROM location LIMIT 1),
+        (SELECT id FROM manufacturer LIMIT 1),
+        (SELECT id FROM collection LIMIT 1),
+        1,
+        'North Pole',
+        2025
+    ),
+    (
+        (SELECT id FROM category LIMIT 1),
+        (SELECT id FROM item LIMIT 1),
+        (SELECT id FROM bin LIMIT 1),
+        (SELECT id FROM location LIMIT 1),
+        (SELECT id FROM manufacturer LIMIT 1),
+        (SELECT id FROM collection LIMIT 1),
+        2,
+        'Victorian Christmas',
+        2024
+    );
