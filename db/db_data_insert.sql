@@ -507,4 +507,72 @@ VALUES
         2,
         'Victorian Christmas',
         2024
+    ),
+    (
+        (SELECT id FROM category LIMIT 1),
+        (SELECT id FROM item LIMIT 1),
+        (SELECT id FROM bin LIMIT 1),
+        (SELECT id FROM location LIMIT 1),
+        (SELECT id FROM manufacturer LIMIT 1),
+        (SELECT id FROM collection LIMIT 1),
+        3,
+        'Alpine Village',
+        2023
+    ),
+    (
+        (SELECT id FROM category LIMIT 1),
+        (SELECT id FROM item LIMIT 1),
+        (SELECT id FROM bin LIMIT 1),
+        (SELECT id FROM location LIMIT 1),
+        (SELECT id FROM manufacturer LIMIT 1),
+        (SELECT id FROM collection LIMIT 1),
+        4,
+        'Main Street',
+        2022
     );
+
+    INSERT INTO item (
+    manufacturer_id,
+    category_id,
+    collection_id,
+    bin_id,
+    item_name,
+    sku,
+    full_set,
+    org_total_no,
+    actual_total_no,
+    total_missing_no,
+    price,
+    notes
+)
+SELECT
+    (SELECT id FROM manufacturer WHERE manufacturer_name = 'Department 56' LIMIT 1),
+    (SELECT id FROM category WHERE category_name = 'Trees' LIMIT 1),
+    NULL,
+    (SELECT id FROM bin LIMIT 1),
+    v.item_name,
+    v.sku,
+    v.full_set,
+    v.org_total_no,
+    v.actual_total_no,
+    v.total_missing_no,
+    v.price,
+    v.notes
+FROM (
+    VALUES
+        ('Sisal Tree Set - Small', 'TREE-001', 'Yes', 1, 1, 0, 15, 'Seeded tree item 1'),
+        ('Sisal Tree Set - Medium', 'TREE-002', 'Yes', 1, 1, 0, 18, 'Seeded tree item 2'),
+        ('Sisal Tree Set - Large', 'TREE-003', 'Yes', 1, 1, 0, 22, 'Seeded tree item 3'),
+        ('Bottle Brush Pine - Frosty', 'TREE-004', 'Yes', 1, 1, 0, 14, 'Seeded tree item 4'),
+        ('Bottle Brush Pine - Classic Green', 'TREE-005', 'Yes', 1, 1, 0, 14, 'Seeded tree item 5'),
+        ('Snow-Dusted Cypress Tree', 'TREE-006', 'Yes', 1, 1, 0, 20, 'Seeded tree item 6'),
+        ('Lighted Village Pine Tree', 'TREE-007', 'Yes', 1, 1, 0, 28, 'Seeded tree item 7'),
+        ('Cedar Grove Accent Trees', 'TREE-008', 'Yes', 1, 1, 0, 24, 'Seeded tree item 8'),
+        ('Birch Woodland Tree Pair', 'TREE-009', 'Yes', 1, 1, 0, 26, 'Seeded tree item 9'),
+        ('Miniature Spruce Assortment', 'TREE-010', 'Yes', 1, 1, 0, 19, 'Seeded tree item 10'),
+        ('Iridescent Glitter Pine', 'TREE-011', 'Yes', 1, 1, 0, 16, 'Seeded tree item 11'),
+        ('Tall Village Fir Tree', 'TREE-012', 'Yes', 1, 1, 0, 30, 'Seeded tree item 12'),
+        ('Snowy Shrubs & Bushes Set', 'TREE-013', 'Yes', 1, 1, 0, 15, 'Seeded tree item 13'),
+        ('Evergreen Hedge Row', 'TREE-014', 'Yes', 1, 1, 0, 17, 'Seeded tree item 14'),
+        ('Winter Pine Cluster', 'TREE-015', 'Yes', 1, 1, 0, 21, 'Seeded tree item 15')
+) AS v(item_name, sku, full_set, org_total_no, actual_total_no, total_missing_no, price, notes);
