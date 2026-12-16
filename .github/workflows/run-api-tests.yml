@@ -131,9 +131,13 @@ jobs:
       - name: Run Pytest API Suite
         working-directory: qa-automation
         env:
-          PYTHONPATH: .
           API_BASE_URL: http://localhost:8001
         run: |
+          AUTO_DIR=$(find . -maxdepth 3 -type d -name "automation" -not -path '*/.*' | head -n 1)
+          AUTO_PARENT=$(dirname "${AUTO_DIR:-.}")
+          export PYTHONPATH=".:${AUTO_PARENT}"
+          echo "Using PYTHONPATH=${PYTHONPATH}"
+
           if [ -d "tests/holiday_inventory/api" ]; then
             python -m pytest tests/holiday_inventory/api -v
           elif [ -d "tests/api" ]; then
@@ -141,7 +145,6 @@ jobs:
           elif [ -d "tests/holiday_inventory" ]; then
             python -m pytest tests/holiday_inventory -v
           else
-            echo "Listing qa-automation directory structure:"
             find . -maxdepth 4 -not -path '*/.*'
             python -m pytest -v
           fi
