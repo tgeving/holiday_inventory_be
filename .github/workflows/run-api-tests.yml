@@ -46,8 +46,10 @@ jobs:
           elif [ -f holiday_inventory_be/pyproject.toml ]; then
             pip install ./holiday_inventory_be
           else
-            pip install fastapi uvicorn sqlalchemy psycopg2-binary pydantic python-dotenv requests httpx
+            pip install fastapi uvicorn sqlalchemy psycopg2-binary "psycopg[binary]" pydantic python-dotenv requests httpx
           fi
+
+          pip install "psycopg[binary]"
 
           if [ -f qa-automation/requirements.txt ]; then
             pip install -r qa-automation/requirements.txt
@@ -81,6 +83,7 @@ jobs:
       - name: Start FastAPI Backend
         working-directory: holiday_inventory_be
         env:
+          PYTHONPATH: .
           DATABASE_URL: postgresql://postgres:password@localhost:5432/holiday_inventory
           DB_HOST: localhost
           DB_PORT: '5432'
