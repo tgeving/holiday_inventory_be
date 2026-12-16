@@ -23,6 +23,7 @@ ALLOWED_COLUMNS = {
     "notes",
 }
 
+
 def get_all_items(
     search: str | None = None,
     sort_by: str = "created_at",
@@ -70,7 +71,7 @@ def get_all_items(
 
     if search:
         pattern = f"%{search}%"
-        
+
         # Strict Hierarchical (Waterfall) Logic:
         # 1. Checks if collection name matches.
         # 2. If NO items match the collection name, it falls back to checking 
@@ -108,20 +109,21 @@ def get_all_items(
     # Clean conditional handling for limit/offset
     if limit > 0 and offset > 0:
         query += f" LIMIT %s OFFSET %s;"
-        params.extend([limit, offset])    
+        params.extend([limit, offset])
     elif limit > 0:
         query += f" LIMIT %s;"
-        params.extend([limit])    
+        params.extend([limit])
     elif offset > 0:
         query += f" OFFSET %s;"
-        params.extend([offset])    
+        params.extend([offset])
     else:
         query += ";"
-    
+
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(query, params)
             return cur.fetchall()
+
 
 def get_item_by_id(item_id: int) -> dict | None:
     """Fetch an item by its ID.
@@ -130,8 +132,18 @@ def get_item_by_id(item_id: int) -> dict | None:
     """
     query = """
         SELECT 
-            id, 
+            id AS item_id,
+            manufacturer_id,
+            category_id,
+            collection_id,
+            bin_id,
             item_name,
+            sku,
+            full_set,
+            org_total_no,
+            actual_total_no,
+            total_missing_no,
+            notes,
             created_at,
             updated_at,
             deleted_at
@@ -141,10 +153,11 @@ def get_item_by_id(item_id: int) -> dict | None:
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(query, (item_id,))
-            return cur.fetchone()        
+            return cur.fetchone()
+
 
 def post_item(item_data: dict) -> dict | None:
-    """Create a new item and return its generated ID."""
+    """Create a new item and return the created record."""
     query = """
         INSERT INTO item (
             manufacturer_id,
@@ -172,7 +185,20 @@ def post_item(item_data: dict) -> dict | None:
             %(total_missing_no)s,
             %(notes)s
         )
-        RETURNING id;
+        RETURNING
+            id AS item_id,
+            manufacturer_id,
+            category_id,
+            collection_id,
+            bin_id,
+            item_name,
+            sku,
+            full_set,
+            org_total_no,
+            actual_total_no,
+            total_missing_no,
+            notes,
+            created_at;
     """
     with get_db_connection() as conn:
         with conn.cursor() as cur:
@@ -180,6 +206,7 @@ def post_item(item_data: dict) -> dict | None:
             new_item = cur.fetchone()
         conn.commit()
         return new_item
+
 
 def patch_item(item_id: int, item_data: dict) -> dict | int | None:
     """Update an existing item."""
@@ -196,7 +223,7 @@ def patch_item(item_id: int, item_data: dict) -> dict | int | None:
         UPDATE item
         SET {set_clause}, updated_at = NOW()
         WHERE id = %(id)s
-        RETURNING id, manufacturer_id, category_id, collection_id, bin_id, item_name, sku, full_set, org_total_no, actual_total_no, total_missing_no, notes;
+        RETURNING id AS item_id, id, manufacturer_id, category_id, collection_id, bin_id, item_name, sku, full_set, org_total_no, actual_total_no, total_missing_no, notes;
     """
     with get_db_connection() as conn:
         try:
@@ -212,6 +239,7 @@ def patch_item(item_id: int, item_data: dict) -> dict | int | None:
             conn.rollback()
             return 404
 
+
 def delete_item(item_id: int) -> bool:
     """Delete an item by its ID.
     Args:
@@ -224,4 +252,3 @@ def delete_item(item_id: int) -> bool:
             deleted_item = cur.fetchone()
         conn.commit()
         return bool(deleted_item)
-             
