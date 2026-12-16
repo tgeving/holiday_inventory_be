@@ -69,6 +69,7 @@ jobs:
           conn = psycopg2.connect(os.environ["DATABASE_URL"])
           sql_files = [
               "db/db_table_creation.sql",
+              "db/db_data_insert.sql",
               "db/data_insertion.sql",
           ]
           with conn:
