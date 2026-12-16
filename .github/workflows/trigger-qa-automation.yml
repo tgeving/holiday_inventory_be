@@ -1,0 +1,24 @@
+name: Trigger QA Automation (Backend)
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed] # Fires when PR is closed; 'if:' below filters to merged PRs only
+
+jobs:
+  dispatch-qa:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch PR to qa-automation
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.QA_AUTOMATION_PAT }}
+          repository: tgeving/qa-automation
+          event-type: source-pr-merged
+          client-payload: |
+            {
+              "source_repo": "${{ github.repository }}",
+              "pr_number": "${{ github.event.pull_request.number }}",
+              "domain": "backend"
+            }

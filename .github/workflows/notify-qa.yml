@@ -1,0 +1,33 @@
+name: Notify QA Automation on PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+jobs:
+  dispatch-to-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve Project Key
+        id: ctx
+        run: |
+          if [[ "${{ github.repository }}" == *"holiday_inventory"* ]]; then
+            echo "project=holiday_inventory" >> $GITHUB_OUTPUT
+          else
+            echo "project=jobtracker" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Trigger qa-automation Pipeline
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.QA_DISPATCH_TOKEN }}
+          repository: tgeving/qa-automation
+          event-type: app-pr-event
+          client-payload: |
+            {
+              "project": "${{ steps.ctx.outputs.project }}",
+              "app_repo": "${{ github.repository }}",
+              "app_pr_number": ${{ github.event.pull_request.number }},
+              "merged": ${{ github.event.pull_request.merged || false }},
+              "open_pr": true
+            }

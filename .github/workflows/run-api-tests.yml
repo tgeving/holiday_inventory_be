@@ -1,0 +1,140 @@
+name: Run API Regression Tests (Pytest)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: holiday_inventory
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout holiday_inventory_be
+        uses: actions/checkout@v4
+        with:
+          path: holiday_inventory_be
+
+      - name: Checkout qa-automation
+        uses: actions/checkout@v4
+        with:
+          repository: tgeving/qa-automation
+          token: ${{ secrets.QA_AUTOMATION_PAT }}
+          path: qa-automation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Backend & QA Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          REQ_FILE=$(find holiday_inventory_be -maxdepth 3 -name "requirements.txt" | head -n 1)
+          if [ -n "$REQ_FILE" ]; then
+            pip install -r "$REQ_FILE"
+          elif [ -f holiday_inventory_be/pyproject.toml ]; then
+            pip install ./holiday_inventory_be
+          else
+            pip install fastapi uvicorn sqlalchemy psycopg2-binary pydantic python-dotenv requests httpx
+          fi
+
+          if [ -f qa-automation/requirements.txt ]; then
+            pip install -r qa-automation/requirements.txt
+          else
+            pip install pytest requests httpx
+          fi
+
+      - name: Initialize Database Tables
+        working-directory: holiday_inventory_be
+        env:
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/holiday_inventory
+        run: |
+          python - <<'EOF'
+          import glob
+          import os
+          import psycopg2
+
+          conn = psycopg2.connect(os.environ["DATABASE_URL"])
+          sql_files = sorted(glob.glob("**/*.sql", recursive=True))
+          with conn:
+              with conn.cursor() as cur:
+                  for path in sql_files:
+                      print(f"Applying {path}")
+                      with open(path, "r", encoding="utf-8") as f:
+                          cur.execute(f.read())
+          conn.close()
+          EOF
+
+      - name: Start FastAPI Backend
+        working-directory: holiday_inventory_be
+        env:
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/holiday_inventory
+          DB_HOST: localhost
+          DB_PORT: '5432'
+          DB_USER: postgres
+          DB_PASSWORD: password
+          DB_NAME: holiday_inventory
+        run: |
+          ENTRY_FILE=$(grep -rl --include="*.py" "FastAPI(" . | head -n 1 | sed 's|^\./||')
+          if [ -z "$ENTRY_FILE" ]; then
+            echo "Could not find a file defining FastAPI() in holiday_inventory_be"
+            find . -maxdepth 3 -not -path '*/.*'
+            exit 1
+          fi
+
+          APP_VAR=$(grep -E "[a-zA-Z0-9_]+\s*=\s*FastAPI\(" "$ENTRY_FILE" | head -n 1 | sed -E 's/\s*=.*//' | tr -d '[:space:]')
+          APP_VAR=${APP_VAR:-app}
+          APP_MODULE="${ENTRY_FILE%.py}"
+          APP_MODULE="${APP_MODULE//\//.}:${APP_VAR}"
+          echo "Starting Uvicorn with $APP_MODULE"
+
+          uvicorn "$APP_MODULE" --host 0.0.0.0 --port 8001 > /tmp/uvicorn.log 2>&1 &
+          SERVER_PID=$!
+
+          READY=0
+          for i in {1..30}; do
+            if curl -s http://localhost:8001/openapi.json > /dev/null; then
+              echo "FastAPI is ready"
+              READY=1
+              break
+            fi
+            if ! kill -0 $SERVER_PID 2>/dev/null; then
+              echo "Uvicorn process crashed during startup"
+              cat /tmp/uvicorn.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Timed out waiting for FastAPI on port 8001"
+            cat /tmp/uvicorn.log
+            exit 1
+          fi
+
+      - name: Run Pytest API Suite
+        working-directory: qa-automation
+        env:
+          API_BASE_URL: http://localhost:8001
+        run: pytest tests/holiday_inventory/api -v
+
+      - name: Print Uvicorn Logs on Failure
+        if: failure()
+        run: cat /tmp/uvicorn.log
