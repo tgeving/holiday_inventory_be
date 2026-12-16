@@ -133,21 +133,14 @@ jobs:
         env:
           API_BASE_URL: http://localhost:8001
         run: |
-          AUTO_DIR=$(find . -maxdepth 3 -type d -name "automation" -not -path '*/.*' | head -n 1)
-          AUTO_PARENT=$(dirname "${AUTO_DIR:-.}")
-          export PYTHONPATH=".:${AUTO_PARENT}"
-          echo "Using PYTHONPATH=${PYTHONPATH}"
+          echo "=== qa-automation layout ==="
+          find . -maxdepth 4 -not -path '*/.*' | sort
 
-          if [ -d "tests/holiday_inventory/api" ]; then
-            python -m pytest tests/holiday_inventory/api -v
-          elif [ -d "tests/api" ]; then
-            python -m pytest tests/api -v
-          elif [ -d "tests/holiday_inventory" ]; then
-            python -m pytest tests/holiday_inventory -v
-          else
-            find . -maxdepth 4 -not -path '*/.*'
-            python -m pytest -v
-          fi
+          echo "=== parent workspace layout ==="
+          find .. -maxdepth 3 -not -path '*/.*' | sort
+
+          export PYTHONPATH=".:..:../holiday_inventory_be"
+          python -m pytest tests/holiday_inventory/api -v
 
       - name: Print Uvicorn Logs on Failure
         if: failure()
