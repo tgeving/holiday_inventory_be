@@ -70,7 +70,6 @@ jobs:
           sql_files = [
               "db/db_table_creation.sql",
               "db/db_data_insert.sql",
-              "db/data_insertion.sql",
           ]
           with conn:
               with conn.cursor() as cur:
