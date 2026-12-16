@@ -5,39 +5,38 @@ from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/items", tags=["Items"])
 
+
 class ItemCreate(BaseModel):
-    manufacturer_id: int | None = Field(..., description="The manufacturer ID for the item")
-    collection_id: int | None = Field(..., description="The collection ID for the item")
-    category_id: int | None = Field(..., description="The category ID for the item")
-    bin_id: int | None = Field(..., description="The bin ID for the item")
-    manufacturer_id: int | None = Field(..., description="The manufacturer ID for the item")
+    manufacturer_id: int | None = Field(default=None, description="The manufacturer ID for the item")
+    collection_id: int | None = Field(default=None, description="The collection ID for the item")
+    category_id: int | None = Field(default=None, description="The category ID for the item")
+    bin_id: int | None = Field(default=None, description="The bin ID for the item")
     sku: str = Field(..., description="The SKU of the item to create")
     item_name: str = Field(..., description="The name of the item to create")
-    full_set: str = Field(..., description="The full set of the item to create")
-    org_total_no: int = Field(..., description="The original total number of the item to create")
-    actual_total_no: int = Field(..., description="The actual total number of the item to create")
-    total_missing_no: int = Field(..., description="The total number of missing items")
-    price: int = Field(..., description="The price of the item to create")
-    notes: str = Field(..., description="Notes about the item")
+    full_set: str | None = Field(default=None, description="The full set of the item to create")
+    org_total_no: int | None = Field(default=None, description="The original total number of the item to create")
+    actual_total_no: int | None = Field(default=None, description="The actual total number of the item to create")
+    total_missing_no: int | None = Field(default=None, description="The total number of missing items")
+    price: int | None = Field(default=None, description="The price of the item to create")
+    notes: str | None = Field(default=None, description="Notes about the item")
 
 
 class ItemUpdate(BaseModel):
-    item_id: int | None = Field(..., description="The ID for the item")
-    manufacturer_id: int | None = Field(..., description="The manufacturer ID for the item")
-    collection_id: int | None = Field(..., description="The collection ID for the item")
-    category_id: int | None = Field(..., description="The category ID for the item")
-    bin_id: int | None = Field(..., description="The bin ID for the item")
-    manufacturer_id: int | None = Field(..., description="The manufacturer ID for the item")
-    sku: str = Field(..., description="The SKU of the item to create")
-    item_name: str = Field(..., description="The name of the item to create")
-    full_set: str = Field(..., description="The full set of the item to create")
-    org_total_no: int = Field(..., description="The original total number of the item to create")
-    actual_total_no: int = Field(..., description="The actual total number of the item to create")
-    total_missing_no: int = Field(..., description="The total number of missing items")
-    price: int = Field(..., description="The price of the item to create")
-    notes: str = Field(..., description="Notes about the item")
-    
-   
+    item_id: int | None = Field(default=None, description="The ID for the item")
+    manufacturer_id: int | None = Field(default=None, description="The manufacturer ID for the item")
+    collection_id: int | None = Field(default=None, description="The collection ID for the item")
+    category_id: int | None = Field(default=None, description="The category ID for the item")
+    bin_id: int | None = Field(default=None, description="The bin ID for the item")
+    sku: str | None = Field(default=None, description="The SKU of the item to update")
+    item_name: str | None = Field(default=None, description="The name of the item to update")
+    full_set: str | None = Field(default=None, description="The full set of the item to update")
+    org_total_no: int | None = Field(default=None, description="The original total number of the item to update")
+    actual_total_no: int | None = Field(default=None, description="The actual total number of the item to update")
+    total_missing_no: int | None = Field(default=None, description="The total number of missing items")
+    price: int | None = Field(default=None, description="The price of the item to update")
+    notes: str | None = Field(default=None, description="Notes about the item")
+
+
 @router.get("/")
 def read_all_items(
     search: str | None = Query(default=None, description="Search by item name or SKU"),
@@ -47,7 +46,7 @@ def read_all_items(
     order: Literal["asc", "desc"] = Query(
         default="asc", description="Sort direction"
     ),
-    limit: int = Query(default=0, ge=1, le=100, description="Max items to return"),
+    limit: int = Query(default=0, ge=0, le=100, description="Max items to return"),
     offset: int = Query(default=0, ge=0, description="Number of items to skip"),
 ):
     """Fetch all holiday inventory items with optional filtering, sorting, and pagination.
@@ -86,24 +85,24 @@ def read_item_by_id(item_id: int):
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def create_item(payload: ItemCreate):
     """Create a new holiday inventory item."""
-    created = item_service.post_item(item_data=payload.dict())
+    created = item_service.post_item(item_data=payload.model_dump())
 
     if created == 422:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid data provided for item creation",
+            detail="Invalid data provided for item creation",
         )
     if created == 409:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Bin number {payload.bin_no} already exists",
+            detail=f"Item with SKU '{payload.sku}' already exists",
         )
     if not created:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Bin with Name {payload.bin_no} not found",
+            detail=f"Bin with ID {payload.bin_id} not found",
         )
-    
+
     return created
 
 
@@ -114,7 +113,9 @@ def update_item(item_id: int, payload: ItemUpdate):
         item_id: The ID of the item to update.
         payload: JSON body containing the updated item information.
     """
-    updated = item_service.patch_item(item_id=item_id, item_data=payload.dict())
+    updated = item_service.patch_item(
+        item_id=item_id, item_data=payload.model_dump(exclude_unset=True)
+    )
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
